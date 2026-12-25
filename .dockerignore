@@ -1,0 +1,21 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.DS_Store
+data/
+frontend-backup/
+app 2/
+*.zip
+*.log
+atlas_test.txt
+guest_test.txt
+
+archive/

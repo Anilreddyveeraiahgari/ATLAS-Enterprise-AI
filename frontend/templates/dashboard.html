@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fafc">
+  <title>AXIOM AI | Dashboard</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+
+<header>
+  <h1>AXIOM AI</h1>
+  <div>
+    <span id="identity"></span>
+    <button id="logout" class="hidden" type="button">Logout</button>
+  </div>
+</header>
+
+<main>
+
+  <section id="login-panel" class="card auth-card">
+    <div class="auth-brand">✦ AXIOM AI</div>
+
+    <h2 id="auth-title">Welcome back</h2>
+
+    <p id="auth-description">
+      Sign in to your intelligent knowledge workspace.
+    </p>
+
+    <div class="auth-tabs">
+      <button type="button" id="show-login" class="active">
+        Log In
+      </button>
+
+      <button type="button" id="show-signup">
+        Sign Up
+      </button>
+    </div>
+
+    <form id="login-form">
+      <label for="email">Email address</label>
+
+      <input
+        id="email"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" class="auth-submit">
+        Sign In
+      </button>
+    </form>
+
+    <form id="signup-form" class="hidden">
+      <label for="signup-email">Email address</label>
+
+      <input
+        id="signup-email"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      >
+
+      <label for="signup-password">Create password</label>
+
+      <input
+        id="signup-password"
+        type="password"
+        placeholder="At least 12 characters"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        required
+      >
+
+      <label for="signup-confirm">Confirm password</label>
+
+      <input
+        id="signup-confirm"
+        type="password"
+        placeholder="Confirm your password"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        required
+      >
+
+      <button type="submit" class="auth-submit">
+        Create Account
+      </button>
+    </form>
+
+    <p id="login-status" class="status" role="status"></p>
+
+    <p class="auth-footer">
+      Secure AI-powered knowledge management
+    </p>
+  </section>
+
+  <section id="workspace" class="hidden">
+    <div class="grid">
+
+      <div>
+        <section class="card">
+          <h2>Upload Documents</h2>
+
+          <p>
+            Upload documents to your private AI knowledge base.
+          </p>
+
+          <small>
+            Supported: PDF, DOCX, TXT, MD. Maximum 10 MB.
+          </small>
+
+          <form id="upload-form">
+            <label for="document">Choose a document</label>
+
+            <input
+              id="document"
+              type="file"
+              accept=".pdf,.docx,.txt,.md"
+              required
+            >
+
+            <button type="submit">Upload Document</button>
+          </form>
+
+          <p
+            id="upload-status"
+            class="status"
+            role="status"
+          ></p>
+        </section>
+
+        <section class="card">
+          <h2>Search Documents</h2>
+
+          <p>Search your knowledge base using semantic retrieval.</p>
+
+          <form id="search-form">
+            <label for="search-query">Search Query</label>
+
+            <input
+              id="search-query"
+              type="search"
+              placeholder="Search your documents..."
+              minlength="2"
+              maxlength="2000"
+              required
+            >
+
+            <button type="submit">Search</button>
+          </form>
+
+          <div
+            id="search-results"
+            aria-live="polite"
+          ></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>AI Knowledge Assistant</h2>
+
+        <p>Ask questions about your uploaded documents.</p>
+
+        <small>LangGraph · Ollama Qwen3 · ChromaDB</small>
+
+        <div
+          id="messages"
+          aria-label="Chat messages"
+          aria-live="polite"
+          aria-relevant="additions"
+        ></div>
+
+        <form id="chat-form">
+          <label for="question">Your Question</label>
+
+          <textarea
+            id="question"
+            placeholder="Ask a question about your documents..."
+            minlength="3"
+            maxlength="2000"
+            required
+          ></textarea>
+
+          <button type="submit">Ask AI</button>
+
+          <button type="button" id="new-chat">
+            New Conversation
+          </button>
+
+          <button type="button" id="load-history" disabled>
+            Reload History
+          </button>
+        </form>
+
+        <p
+          id="chat-status"
+          class="status"
+          role="status"
+        ></p>
+      </section>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+
+let token = null;
+let conversationId = null;
+let sessionGeneration = 0;
+
+const el = (id) => document.getElementById(id);
+
+function setStatus(id, message) {
+  el(id).textContent = message;
+}
+
+function showWorkspace(active) {
+  el("login-panel").classList.toggle("hidden", active);
+  el("workspace").classList.toggle("hidden", !active);
+  el("logout").classList.toggle("hidden", !active);
+}
+
+function updateHistoryButton() {
+  el("load-history").disabled = !conversationId;
+}
+
+function clearMessages() {
+  el("messages").replaceChildren();
+  el("search-results").replaceChildren();
+}
+
+function logout(message = "") {
+  sessionGeneration++;
+  token = null;
+  conversationId = null;
+
+  el("identity").textContent = "";
+  el("password").value = "";
+
+  clearMessages();
+  updateHistoryButton();
+  showWorkspace(false);
+
+  setStatus("login-status", message);
+}
+
+async function api(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(path, {
+    ...options,
+    headers,
+    cache: "no-store"
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+
+  const data = contentType.includes("application/json")
+    ? await response.json()
+    : { detail: await response.text() };
+
+  if (!response.ok) {
+    const detail = typeof data.detail === "string"
+      ? data.detail
+      : `Request failed with HTTP ${response.status}`;
+
+    if (response.status === 401 && token) {
+      logout("Your session expired. Please log in again.");
+    }
+
+    throw new Error(detail);
+  }
+
+  return data;
+}
+
+function switchAuth(mode) {
+  const signup = mode === "signup";
+
+  el("login-form").classList.toggle("hidden", signup);
+  el("signup-form").classList.toggle("hidden", !signup);
+
+  el("show-login").classList.toggle("active", !signup);
+  el("show-signup").classList.toggle("active", signup);
+
+  el("auth-title").textContent = signup
+    ? "Create your account"
+    : "Welcome back";
+
+  el("auth-description").textContent = signup
+    ? "Start building your private AI knowledge workspace."
+    : "Sign in to your intelligent knowledge workspace.";
+
+  setStatus("login-status", "");
+}
+
+function addMessage(role, content, sources = []) {
+  const container = document.createElement("div");
+
+  container.className = `message ${role}`;
+
+  const heading = document.createElement("strong");
+  heading.textContent = role === "user" ? "You" : "AXIOM AI";
+
+  const body = document.createElement("div");
+  body.textContent = content || "";
+
+  container.append(heading, body);
+
+  if (Array.isArray(sources) && sources.length > 0) {
+    const sourcesBox = document.createElement("div");
+    sourcesBox.className = "sources";
+
+    const sourcesHeading = document.createElement("strong");
+    sourcesHeading.textContent = "Sources";
+    sourcesBox.append(sourcesHeading);
+
+    sources.forEach((source, index) => {
+      const sourceItem = document.createElement("div");
+      sourceItem.className = "source";
+
+      const sourceTitle = document.createElement("strong");
+      sourceTitle.textContent =
+        `[${source.index ?? index + 1}] ${source.title || "Document"}`;
+
+      const sourceText = document.createElement("div");
+      sourceText.textContent = source.excerpt || "";
+
+      sourceItem.append(sourceTitle, sourceText);
+      sourcesBox.append(sourceItem);
+    });
+
+    container.append(sourcesBox);
+  }
+
+  el("messages").append(container);
+  el("messages").scrollTop = el("messages").scrollHeight;
+}
+
+async function signIn(email, password) {
+  const form = new URLSearchParams();
+
+  form.set("username", email);
+  form.set("password", password);
+
+  const login = await api("/api/auth/login", {
+    method: "POST",
+    body: form
+  });
+
+  const accessToken = login.access_token;
+
+  if (!accessToken) {
+    throw new Error("Login did not return an access token.");
+  }
+
+  token = accessToken;
+
+  const user = await api("/api/auth/me");
+
+  el("identity").textContent =
+    `${user.email} (${user.role})`;
+
+  conversationId = null;
+  clearMessages();
+  updateHistoryButton();
+  showWorkspace(true);
+
+  setStatus("chat-status", "Ready. Upload a document or ask AI.");
+}
+
+async function loadConversationHistory() {
+  if (!conversationId) {
+    setStatus("chat-status", "No conversation to load.");
+    return;
+  }
+
+  const data = await api(
+    `/api/conversations/${encodeURIComponent(conversationId)}/messages`
+  );
+
+  el("messages").replaceChildren();
+
+  for (const message of data.messages || []) {
+    const role = message.role === "user" ? "user" : "assistant";
+    addMessage(role, message.content);
+  }
+
+  setStatus("chat-status", "Conversation history loaded.");
+}
+
+el("show-login").addEventListener("click", () => {
+  switchAuth("login");
+});
+
+el("show-signup").addEventListener("click", () => {
+  switchAuth("signup");
+});
+
+el("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+  setStatus("login-status", "Signing in...");
+
+  try {
+    await signIn(
+      el("email").value.trim(),
+      el("password").value
+    );
+
+    el("password").value = "";
+  } catch (error) {
+    logout(error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el("signup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = el("signup-email").value.trim();
+  const password = el("signup-password").value;
+  const confirm = el("signup-confirm").value;
+
+  if (password !== confirm) {
+    setStatus("login-status", "Passwords do not match.");
+    return;
+  }
+
+  if (password.length < 12 || password.length > 128) {
+    setStatus(
+      "login-status",
+      "Password must contain between 12 and 128 characters."
+    );
+    return;
+  }
+
+  const button = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+  setStatus("login-status", "Creating your account...");
+
+  let registered = false;
+
+  try {
+    await api("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
+
+    registered = true;
+
+    await signIn(email, password);
+
+    el("signup-form").reset();
+    setStatus("chat-status", "Account created. Welcome to AXIOM AI!");
+  } catch (error) {
+    if (registered) {
+      switchAuth("login");
+      el("email").value = email;
+      setStatus(
+        "login-status",
+        "Account created, but automatic login failed. Please sign in."
+      );
+    } else {
+      setStatus("login-status", error.message);
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el("logout").addEventListener("click", () => {
+  logout("You have logged out successfully.");
+});
+
+el("upload-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const generation = sessionGeneration;
+  const button = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  const file = el("document").files[0];
+
+  if (!file) {
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    setStatus("upload-status", "File exceeds the 10 MB limit.");
+    return;
+  }
+
+  button.disabled = true;
+
+  setStatus(
+    "upload-status",
+    "Uploading and indexing document..."
+  );
+
+  try {
+    const form = new FormData();
+    form.append("file", file);
+
+    const result = await api("/api/local/upload", {
+      method: "POST",
+      body: form
+    });
+
+    if (generation !== sessionGeneration) return;
+
+    setStatus(
+      "upload-status",
+      `Uploaded: ${result.filename || file.name} (${result.chunks ?? "unknown"} chunks).`
+    );
+
+    el("document").value = "";
+  } catch (error) {
+    if (generation === sessionGeneration) {
+      setStatus("upload-status", `Upload failed: ${error.message}`);
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el("search-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const generation = sessionGeneration;
+  const query = el("search-query").value.trim();
+  const resultsBox = el("search-results");
+
+  resultsBox.replaceChildren();
+
+  if (!query) {
+    return;
+  }
+
+  const button = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+  resultsBox.textContent = "Searching...";
+
+  try {
+    const params = new URLSearchParams({
+      q: query,
+      top_k: "5"
+    });
+
+    const result = await api(
+      `/api/local/search?${params.toString()}`
+    );
+
+    if (generation !== sessionGeneration) return;
+
+    resultsBox.replaceChildren();
+
+    if (!result.matches || result.matches.length === 0) {
+      resultsBox.textContent = "No matching documents found.";
+      return;
+    }
+
+    result.matches.forEach((match) => {
+      const item = document.createElement("div");
+      item.className = "message assistant";
+
+      const title = document.createElement("strong");
+      title.textContent = match.metadata?.title || "Document";
+
+      const text = document.createElement("div");
+      text.textContent = match.text || "";
+
+      const score = document.createElement("small");
+      const value = Number(match.score ?? 0);
+      score.textContent = `Similarity: ${value.toFixed(3)}`;
+
+      item.append(title, text, score);
+      resultsBox.append(item);
+    });
+  } catch (error) {
+    if (generation === sessionGeneration) {
+      resultsBox.textContent = `Search failed: ${error.message}`;
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el("chat-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const generation = sessionGeneration;
+  const activeConversationId = conversationId;
+  const question = el("question").value.trim();
+
+  if (!question) {
+    return;
+  }
+
+  const button = event.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+
+  button.disabled = true;
+
+  setStatus(
+    "chat-status",
+    "AXIOM is generating an answer..."
+  );
+
+  addMessage("user", question);
+  el("question").value = "";
+
+  try {
+    const payload = { question };
+
+    if (activeConversationId) {
+      payload.conversation_id = activeConversationId;
+    }
+
+    const result = await api("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (
+      generation !== sessionGeneration ||
+      activeConversationId !== conversationId
+    ) {
+      return;
+    }
+
+    conversationId = result.conversation_id || conversationId;
+    updateHistoryButton();
+
+    addMessage(
+      "assistant",
+      result.answer || "No answer returned.",
+      result.sources || []
+    );
+
+    setStatus(
+      "chat-status",
+      `Status: ${result.status || "completed"}`
+    );
+  } catch (error) {
+    if (
+      generation === sessionGeneration &&
+      activeConversationId === conversationId
+    ) {
+      addMessage(
+        "assistant",
+        `Request failed: ${error.message}`
+      );
+      setStatus("chat-status", "Request failed.");
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+el("new-chat").addEventListener("click", () => {
+  conversationId = null;
+  el("messages").replaceChildren();
+  updateHistoryButton();
+
+  setStatus("chat-status", "New conversation started.");
+});
+
+el("load-history").addEventListener("click", async () => {
+  try {
+    await loadConversationHistory();
+  } catch (error) {
+    setStatus(
+      "chat-status",
+      `Could not load history: ${error.message}`
+    );
+  }
+});
+
+showWorkspace(false);
+updateHistoryButton();
+switchAuth("login");
+</script>
+
+</body>
+</html>

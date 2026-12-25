@@ -1,0 +1,24 @@
+name: axiom-ai
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: axiom-ai:local
+    env_file:
+      - .env
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      AXIOM_DATA_DIR: /srv/data
+      HF_HOME: /srv/data/huggingface
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma_data:/srv/data
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+    external: true
+    name: atlas-enterprise-ai_chroma_data

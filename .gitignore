@@ -1,1 +1,53 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
 
+# Python
+.venv/
+.venv-before-rename/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases and application data
+data/
+**/data/
+*.sqlite
+*.sqlite3
+*.db
+chroma/
+
+# Backups and archives
+archive/
+*.bak
+*.backup
+*.zip
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+.cache/
+# Local environments and backups
+.venv-before-rename/
+*.bak
+*.frontend-backup
+Dockerfile.before-reorganization
+
+# Local runtime data
+archive/
+data/
+*.log
+.DS_Store

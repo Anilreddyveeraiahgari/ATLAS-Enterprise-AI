@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1115">
+  <title>AXIOM AI — Knowledge Workspace</title>
+  <link rel="stylesheet" href="/static/css/workspace.css">
+  <link rel="stylesheet" href="/static/css/unified.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-symbol">✦</span><span class="brand-title">AXIOM<small>Enterprise AI</small></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="sidebar-nav" aria-label="Workspace navigation">
+      <button type="button" class="nav-item active" data-panel="chat"><span>✦</span> Knowledge Chat</button>
+      <button type="button" class="nav-item" data-panel="documents"><span>▤</span> Documents</button>
+      <button type="button" class="nav-item" data-panel="approvals"><span>✓</span> Approvals</button>
+      <button type="button" class="nav-item" data-panel="metrics"><span>▥</span> Metrics</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="session-label"><span class="status-dot"></span><span id="sidebar-mode">Guest Workspace</span></div>
+      <p id="sidebar-caption">Temporary session · No login</p>
+      <button type="button" id="sidebar-auth" class="link-like">Sign in to save private work</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="breadcrumbs">YOUR WORKSPACE <span>/</span> <strong id="current-panel">KNOWLEDGE</strong></div>
+      <div class="top-actions">
+        <span id="identity" class="identity hidden"></span>
+        <span id="mode-badge" class="guest-badge">● Guest Mode</span>
+        <button type="button" id="auth-open" class="login-btn">Log In / Sign Up</button>
+        <button type="button" id="logout" class="login-btn secondary-btn hidden">Log Out</button>
+      </div>
+    </header>
+    <main>
+      <section id="chat-panel" class="panel active">
+        <div class="chat-workspace">
+          <div id="chat-intro" class="chat-intro">
+            <div class="intro-icon">✦</div>
+            <span class="eyebrow">YOUR WORKSPACE / KNOWLEDGE</span>
+            <h1>Ask your organization's knowledge</h1>
+            <p>What can I help you find?</p>
+            <p id="intro-description" class="intro-description">Ask about sample policies or upload a temporary document. No account needed.</p>
+            <div id="suggestions" class="suggestions">
+              <button type="button" data-question="How many annual leave days do employees receive?">Leave policy ↗</button>
+              <button type="button" data-question="What is the remote work policy?">Remote work ↗</button>
+              <button type="button" data-question="What are the employee data security requirements?">IT security ↗</button>
+            </div>
+          </div>
+          <div id="chat-messages" class="chat-messages" aria-live="polite" aria-relevant="additions"></div>
+          <div class="composer-area">
+            <div class="composer-top">
+              <span>✦ AXIOM AI Assistant</span>
+              <div class="composer-actions">
+                <button type="button" id="load-history" class="hidden" disabled>Reload history</button>
+                <button type="button" id="new-chat">+ New conversation</button>
+              </div>
+            </div>
+            <form id="chat-form" class="composer">
+              <label class="sr-only" for="question">Your question</label>
+              <textarea id="question" placeholder="Ask a question about your knowledge..." minlength="3" maxlength="500" rows="2" required></textarea>
+              <button id="send-button" type="submit">Send ↗</button>
+            </form>
+            <div id="chat-status" class="composer-footer" role="status">Answers may be incorrect. Verify important information.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="documents-panel" class="panel">
+        <div class="page-heading"><span class="eyebrow">YOUR WORKSPACE / DOCUMENTS</span><h1>Knowledge Documents</h1><p id="documents-description">Explore sample policies or upload up to five temporary documents.</p></div>
+        <div class="content-card">
+          <h2>Upload Document</h2>
+          <p id="upload-description">PDF, DOCX, TXT or MD · Up to 10 MB · Guest files are temporary</p>
+          <form id="upload-form" class="upload-form">
+            <label class="sr-only" for="document-file">Choose a document</label>
+            <input id="document-file" type="file" accept=".pdf,.docx,.txt,.md" required>
+            <button id="upload-button" type="submit">Upload</button>
+          </form>
+          <div id="upload-status" class="info-text" role="status"></div>
+        </div>
+        <div class="content-card">
+          <h2>Search Knowledge</h2>
+          <form id="search-form" class="search-form">
+            <label class="sr-only" for="search-query">Search documents</label>
+            <input id="search-query" type="search" placeholder="Search policies or uploaded documents..." minlength="2" maxlength="500" required>
+            <button type="submit">Search</button>
+          </form>
+          <div id="search-results" aria-live="polite"></div>
+        </div>
+        <div class="content-card">
+          <div class="section-row"><h2 id="document-list-title">Available Documents</h2><button id="refresh-documents" type="button" class="text-button">Refresh</button></div>
+          <div id="document-list"></div>
+        </div>
+      </section>
+
+      <section id="approvals-panel" class="panel">
+        <div class="page-heading"><span class="eyebrow">YOUR WORKSPACE / APPROVALS</span><h1>Human-in-the-Loop Approvals</h1><p>Restricted actions are reviewed by an authorized administrator.</p></div>
+        <div class="content-card">
+          <h2>Approval Requests</h2>
+          <div id="approvals-content"><p>Guest preview: approving or rejecting requests requires administrator access.</p></div>
+        </div>
+      </section>
+
+      <section id="metrics-panel" class="panel">
+        <div class="page-heading"><span class="eyebrow">YOUR WORKSPACE / METRICS</span><h1>System Overview</h1><p>AXIOM AI architecture and authorized operational information.</p></div>
+        <div class="metrics-grid">
+          <div class="metric-card"><strong>FastAPI</strong><span>Backend API</span></div>
+          <div class="metric-card"><strong>LangGraph</strong><span>Authenticated agent workflow</span></div>
+          <div class="metric-card"><strong>Ollama</strong><span>Local AI inference</span></div>
+          <div class="metric-card"><strong>ChromaDB</strong><span>Private vector database</span></div>
+        </div>
+        <div class="content-card"><h2>Security and Observability</h2><p>Authenticated accounts use JWT, owner-filtered retrieval, PostgreSQL conversations and audit records.</p><div id="metrics-content" class="notice">Live administrator metrics are restricted to authorized administrators.</div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="auth-modal" class="auth-overlay hidden" role="presentation">
+  <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1">
+    <button type="button" id="auth-close" class="auth-close" aria-label="Close authentication dialog">×</button>
+    <div class="auth-brand">✦ AXIOM AI</div>
+    <h2 id="auth-title">Welcome back</h2>
+    <p id="auth-description">Sign in to your private AI knowledge workspace.</p>
+    <div class="auth-tabs" role="group" aria-label="Account access">
+      <button type="button" id="show-login" class="active">Log In</button>
+      <button type="button" id="show-signup">Sign Up</button>
+    </div>
+    <form id="login-form" class="auth-form">
+      <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+      <button type="submit" class="auth-submit">Sign In</button>
+    </form>
+    <form id="signup-form" class="auth-form hidden">
+      <label for="signup-email">Email address</label><input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="signup-password">Create password</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="12–128 characters">
+      <label for="signup-confirm">Confirm password</label><input id="signup-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Confirm password">
+      <button type="submit" class="auth-submit">Create Account</button>
+    </form>
+    <p id="login-status" class="auth-status" role="status" aria-live="polite"></p>
+    <p class="auth-footer">Private documents remain separate from guest documents.</p>
+  </section>
+</div>
+<script src="/static/js/workspace.js" defer></script>
+</body>
+</html>

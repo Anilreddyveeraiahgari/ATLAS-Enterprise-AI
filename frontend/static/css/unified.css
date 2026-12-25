@@ -1,0 +1,40 @@
+/* Additive layout for the unified workspace; keep the existing workspace.css. */
+.hidden, [hidden] { display: none !important; }
+button { font-family: inherit; }
+.link-like { border: 0; background: none; color: #fbbf24; padding: 0; font-size: 11px; font-weight: 650; text-align: left; cursor: pointer; }
+.link-like:hover { text-decoration: underline; }
+.identity { font-size: 11px; color: #a1a1aa; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secondary-btn { background: #302719; border: 1px solid #725022; color: #fbbf24; cursor: pointer; }
+.secondary-btn:hover { background: #403018; color: #fbbf24; }
+.composer-actions { display: flex; align-items: center; gap: 14px; }
+#chat-intro.hidden { display: none !important; }
+.chat-messages.has-messages { flex: 1; padding-top: 20px; }
+.document-row { display: flex; flex-direction: column; gap: 5px; padding: 13px 15px; margin-top: 8px; border: 1px solid #353941; border-radius: 10px; background: #16191f; overflow-wrap: anywhere; }
+.document-row strong { color: #f8f5ed; }
+.document-row small { color: #a1a1aa; }
+.document-row p { color: #b5b4ba; margin: 0; white-space: pre-wrap; }
+.message > strong { display: block; margin-bottom: 5px; font-size: 11px; color: #fbbf24; }
+.message > div:not(.citation) { white-space: pre-wrap; }
+.citation strong { display: block; margin-bottom: 4px; }
+.notice button { margin: 8px 0 0; }
+.auth-overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .78); backdrop-filter: blur(6px); z-index: 1000; overflow-y: auto; }
+.auth-dialog { position: relative; width: min(100%, 470px); padding: 30px; border: 1px solid #544125; border-radius: 18px; background: #1c2028; box-shadow: 0 25px 80px rgba(0, 0, 0, .55); color: #f8f5ed; }
+.auth-close { position: absolute; top: 10px; right: 15px; border: 0; background: transparent; color: #a1a1aa; font-size: 28px; line-height: 1.3; cursor: pointer; }
+.auth-close:hover { color: #fbbf24; }
+.auth-brand { display: inline-flex; align-items: center; padding: 7px 11px; border: 1px solid #60471d; border-radius: 8px; background: #302719; color: #fbbf24; font-size: 12px; font-weight: 700; }
+.auth-dialog h2 { margin: 18px 0 4px; font-size: 27px; }
+.auth-dialog > p { color: #a1a1aa; font-size: 12px; }
+.auth-tabs { display: flex; gap: 6px; padding: 5px; margin: 23px 0 16px; border: 1px solid #353941; border-radius: 10px; background: #12151b; }
+.auth-tabs button { flex: 1; padding: 11px; border: 0; border-radius: 7px; background: transparent; color: #a1a1aa; cursor: pointer; }
+.auth-tabs button.active { color: #fbbf24; background: #403018; }
+.auth-tabs button:hover { color: #fbbf24; }
+.auth-form { display: flex; flex-direction: column; gap: 8px; }
+.auth-form label { font-size: 12px; font-weight: 600; margin-top: 6px; }
+.auth-form input { display: block; width: 100%; min-height: 44px; padding: 11px 13px; border-radius: 9px; border: 1px solid #41454d; background: #12151b; color: #f8f5ed; }
+.auth-form input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; }
+.auth-form .auth-submit { min-height: 45px; margin-top: 14px; border: 0; border-radius: 9px; background: #f59e0b; color: #0f1115; font-weight: 750; cursor: pointer; }
+.auth-form .auth-submit:hover { background: #fbbf24; }
+.auth-status { min-height: 20px; color: #fbbf24 !important; overflow-wrap: anywhere; }
+.auth-footer { text-align: center; font-size: 11px; }
+body.modal-open { overflow: hidden; }
+@media (max-width: 700px) { .identity { max-width: 120px; } .auth-dialog { padding: 22px; } .composer-actions { gap: 8px; } }
