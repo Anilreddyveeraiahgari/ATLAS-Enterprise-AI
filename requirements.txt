@@ -17,3 +17,5 @@ python-multipart==0.0.37
 PyJWT>=2.10,<3
 pwdlib[argon2]>=0.2,<1
 email-validator>=2.2,<3
+groq==1.7.0
+streamlit==1.69.0

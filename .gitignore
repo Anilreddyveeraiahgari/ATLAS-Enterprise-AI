@@ -51,3 +51,4 @@ archive/
 data/
 *.log
 .DS_Store
+.streamlit/secrets.toml

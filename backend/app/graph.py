@@ -9,7 +9,7 @@ from app.config import settings
 from app.guardrails import check_input, check_output
 from app.local_vector import search_documents
 from app.observability import trace
-from app.ollama_client import generate_answer
+from app.llm_client import generate_answer
 
 
 class State(TypedDict, total=False):
