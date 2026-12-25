@@ -1,7 +1,7 @@
 
 # AXIOM Enterprise AI
 
-## Enterprise Document Intelligence & Knowledge Assistant
+### Enterprise Document Intelligence & Knowledge Assistant
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -14,71 +14,61 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?logo=githubactions&logoColor=white)
 
-## Live Demo
+## 1. Overview & Live Demo
 
-**Application:** [AXIOM AI Live Demo](https://axiom-ai-demo.streamlit.app/)
+**Live Application:** [AXIOM AI](https://axiom-ai-demo.streamlit.app/)
 
-**Repository:** [AXIOM-Enterprise-AI](https://github.com/Anilreddyveeraiahgari/AXIOM-Enterprise-AI)
-
-The public demonstration supports document ingestion, semantic
-retrieval, AI-generated answers, supporting sources and
-session-based conversations without requiring registration.
-
----
-
-## Overview
+**Repository:** [AXIOM Enterprise AI](https://github.com/Anilreddyveeraiahgari/AXIOM-Enterprise-AI)
 
 AXIOM AI is a full-stack enterprise document intelligence
 and knowledge assistant powered by Retrieval-Augmented
 Generation (RAG).
 
 The application enables users to upload documents, perform
-semantic searches, retrieve relevant evidence and generate
-context-aware responses from organizational knowledge.
+semantic searches, retrieve relevant information and generate
+context-aware responses using organizational knowledge.
 
 It integrates Large Language Models (LLMs), LangGraph
-orchestration, vector search, persistent conversation
-memory, authentication, application-level guardrails,
-human-in-the-loop approvals and observability utilities.
+orchestration, vector search, persistent conversation memory,
+authentication, AI guardrails, human-in-the-loop approvals
+and observability utilities.
 
-The project provides a complete local application using
-FastAPI and Docker Compose, alongside a lightweight public
-demonstration deployed on Streamlit Community Cloud.
+The system provides a complete local application using
+FastAPI and Docker Compose, alongside a public demonstration
+deployed on Streamlit Community Cloud.
 
 ---
 
-## 1. Key Features
+## 2. Key Features
 
 | Feature | Description |
 |---|---|
 | Document Intelligence | Extracts, processes, chunks and indexes uploaded documents. |
-| Retrieval-Augmented Generation | Retrieves relevant evidence before generating answers. |
-| Semantic Search | Uses text embeddings and vector similarity for document retrieval. |
-| Multi-Provider LLM Integration | Supports Ollama and Groq through a unified provider interface. |
-| LangGraph Orchestration | Coordinates retrieval, generation and output validation. |
-| Guest Workspace | Supports temporary document uploads and conversations without registration. |
+| Retrieval-Augmented Generation | Retrieves supporting document evidence before generating responses. |
+| Semantic Search | Uses text embeddings and vector similarity for relevant document retrieval. |
+| Multi-Provider LLM | Supports Ollama and Groq inference. |
+| LangGraph Orchestration | Coordinates retrieval, response generation and validation. |
+| Guest Workspace | Provides temporary document uploads and conversations without registration. |
 | Private Workspace | Provides authenticated access to private documents and conversations. |
 | Conversation Memory | Maintains conversational context for follow-up questions. |
-| Source Citations | Returns supporting document titles, page references and excerpts. |
-| Conflict Handling | Instructs local models to acknowledge conflicting evidence instead of assuming authority. |
+| Source Citations | Returns supporting document titles, excerpts and available page references. |
+| Conflict Handling | Instructs local models to report conflicting document evidence. |
 | JWT Authentication | Secures authenticated application endpoints. |
 | User Isolation | Restricts document retrieval and conversation access by ownership. |
-| AI Guardrails | Applies deterministic input and output validation. |
+| AI Guardrails | Applies deterministic input and output checks. |
 | Human-in-the-Loop | Records administrative approval and rejection decisions. |
 | Observability | Provides tracing utilities, audit records and administrative metrics. |
-| Persistent Storage | Uses PostgreSQL and ChromaDB for structured and vector data. |
-| Containerization | Provides consistent local execution through Docker Compose. |
-| Continuous Integration | Validates dependencies, Python compilation and Docker builds. |
-| Public Deployment | Provides an interactive Streamlit-based portfolio demonstration. |
+| Persistent Storage | Uses PostgreSQL and ChromaDB. |
+| Containerization | Supports consistent execution using Docker Compose. |
+| Continuous Integration | Validates application changes using GitHub Actions. |
+| Public Deployment | Provides an interactive Streamlit portfolio demonstration. |
 
 ### Supported Document Formats
 
-| Format | Description |
-|---|---|
-| PDF | Portable Document Format |
-| DOCX | Microsoft Word |
-| TXT | Plain text |
-| MD | Markdown |
+- PDF — Portable Document Format
+- DOCX — Microsoft Word
+- TXT — Plain text
+- MD — Markdown
 
 Authenticated document processing configuration:
 
@@ -87,23 +77,23 @@ Authenticated document processing configuration:
 - Chunk size: 1,200 characters
 - Chunk overlap: 180 characters
 
-The public demo additionally applies document, chunk
-and request limits.
+The public demo additionally applies document, chunk and
+request limits.
 
 ---
 
-## 2. Technology Stack
+## 3. Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Python 3.12 |
+| Language | Python 3.12 |
 | Backend | FastAPI, Uvicorn, Pydantic Settings |
 | Local Frontend | HTML, CSS, JavaScript, Jinja2 |
 | Public Frontend | Streamlit |
 | Local LLM Runtime | Ollama |
-| Local Language Model | Qwen3:4B |
+| Local Model | Qwen3:4B |
 | Cloud Inference | Groq |
-| Public Language Model | OpenAI GPT-OSS 120B |
+| Public Model | OpenAI GPT-OSS 120B |
 | AI Orchestration | LangGraph |
 | Embeddings | Sentence Transformers, all-MiniLM-L6-v2 |
 | Vector Database | ChromaDB |
@@ -113,7 +103,7 @@ and request limits.
 | Authentication | JWT, PyJWT |
 | Password Security | pwdlib, Argon2 |
 | HTTP Communication | HTTPX, Fetch API |
-| Observability | Application tracing and RIUS utilities |
+| Observability | Application tracing, RIUS utilities |
 | Containerization | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 | Continuous Integration | GitHub Actions |
@@ -122,7 +112,9 @@ and request limits.
 
 ---
 
-## 3. System Architecture
+## 4. System Architecture & RAG Workflow
+
+### System Architecture
 
 ```mermaid
 flowchart TD
@@ -134,54 +126,39 @@ flowchart TD
         G[Guest API]
         A[Authenticated API]
         AUTH[JWT Authentication]
-
         ING[Document Ingestion]
-        EXT[Text Extraction and Chunking]
         EMB[Sentence Transformers]
         VDB[(ChromaDB)]
-
-        RAG[LangGraph Workflow]
-        IN[Input Guardrails]
-        RET[Authorized Retrieval]
-        GEN[LLM Provider Interface]
+        RAG[LangGraph RAG Workflow]
+        GUARD[Input and Output Guardrails]
+        LLM[LLM Provider]
         OLL[Ollama Qwen3 4B]
-        GROQ[Optional Groq Inference]
-        OUT[Output Guardrails]
+        GR[Optional Groq]
         MEM[Conversation Memory]
         DB[(PostgreSQL 16)]
-        ADM[Audit and Approval Services]
+        HITL[Audit Metrics and Approvals]
 
         UI --> API
         API --> G
-        G --> GS[Guest Session and Keyword Retrieval]
+        G --> GS[Guest Keyword Retrieval]
         GS --> OLL
 
         API --> A
         A --> AUTH
         AUTH --> ING
-        AUTH --> IN
+        ING --> EMB --> VDB
 
-        ING --> EXT
-        EXT --> EMB
-        EMB --> VDB
+        AUTH --> GUARD --> RAG
+        RAG --> VDB
+        RAG --> LLM
+        LLM --> OLL
+        LLM --> GR
+        OLL --> GUARD
+        GR --> GUARD
 
-        IN --> RAG
-        RAG --> RET
-        RET --> VDB
-        VDB --> GEN
-
-        GEN --> OLL
-        GEN --> GROQ
-
-        OLL --> OUT
-        GROQ --> OUT
-        OUT --> UI
-
-        RAG --> MEM
-        MEM --> DB
+        RAG --> MEM --> DB
         AUTH --> DB
-        API --> ADM
-        ADM --> DB
+        API --> HITL --> DB
     end
 
     subgraph PUBLIC[Streamlit Community Cloud]
@@ -189,13 +166,11 @@ flowchart TD
         SI[Document Processing]
         SE[Sentence Transformers]
         SV[(Demo ChromaDB)]
-        SG[LangGraph RAG Workflow]
+        SG[LangGraph RAG]
         SL[Groq GPT OSS 120B]
-        SM[Session Conversation Memory]
+        SM[Session Memory]
 
-        ST --> SI
-        SI --> SE
-        SE --> SV
+        ST --> SI --> SE --> SV
         ST --> SG
         SG --> SV
         SG --> SL
@@ -207,38 +182,31 @@ flowchart TD
     U --> ST
 ```
 
-The local application and public demonstration share
-the underlying document intelligence approach but use
-different deployment and storage configurations.
-
-The public demo does not depend on the locally hosted
-PostgreSQL database or Ollama server.
-
----
-
-## 4. RAG Workflow
+The local application and public demonstration use the same
+document intelligence approach with separate deployment and
+storage configurations.
 
 ### Document Ingestion
 
 ```mermaid
 flowchart LR
     A[Document Upload]
-    B[File Validation]
+    B[Validation]
     C[Text Extraction]
-    D[Text Chunking]
-    E[Embedding Generation]
-    F[Metadata Assignment]
+    D[Chunking]
+    E[Embeddings]
+    F[Metadata]
     G[(ChromaDB)]
 
     A --> B --> C --> D --> E --> F --> G
 ```
 
-1. Validate the uploaded file and supported format.
+1. Validate uploaded files.
 2. Extract readable document text.
-3. Normalize and divide text into overlapping chunks.
+3. Divide text into overlapping chunks.
 4. Generate semantic embeddings.
-5. Associate document identifiers, ownership and source metadata.
-6. Store embeddings and document chunks in ChromaDB.
+5. Associate document ownership and source metadata.
+6. Store embeddings and chunks in ChromaDB.
 
 ### Question Answering
 
@@ -247,7 +215,7 @@ flowchart TD
     A[User Question]
     B[Input Guardrails]
     C[Conversation Context]
-    D[Authorized Semantic Retrieval]
+    D[Authorized Retrieval]
     E[Relevance Filtering]
     F{Relevant Evidence}
     G[Evidence Based Prompt]
@@ -261,38 +229,20 @@ flowchart TD
     F -->|No| H --> K
 ```
 
-Conversation history provides context for follow-up
-questions but is not treated as authoritative evidence.
+Conversation history provides context for follow-up questions
+but is not treated as authoritative document evidence.
 
 Retrieved documents are treated as untrusted data rather
 than executable instructions.
 
-The local guest workspace uses a separate lightweight
-keyword-retrieval path over sample and uploaded documents.
+The local guest workspace uses lightweight keyword retrieval
+over temporary documents and fictional sample policies.
 
 ---
 
-## 5. Application and Deployment Modes
+## 5. Project Structure & File Documentation
 
-| Feature | Local Application | Public Demonstration |
-|---|---|---|
-| Frontend | HTML, CSS, JavaScript | Streamlit |
-| Backend | FastAPI | Streamlit application with shared RAG modules |
-| Language Model | Ollama | Groq |
-| Retrieval | ChromaDB for private RAG | ChromaDB |
-| Authentication | JWT | Guest session |
-| Conversation Memory | PostgreSQL for authenticated users | Session-based |
-| Persistent User Accounts | Supported | Not available |
-| Administrative Controls | Protected endpoints | Not available |
-| HITL Approvals | Supported | Not available |
-| Hosting | Docker Compose | Streamlit Community Cloud |
-
-Both interfaces use consistent AXIOM branding and a
-charcoal-and-amber visual theme.
-
----
-
-## 6. Project Structure
+### Project Structure
 
 ```text
 AXIOM-Enterprise-AI/
@@ -362,90 +312,72 @@ AXIOM-Enterprise-AI/
 └── README.md
 ```
 
-The tree lists the principal application files.
-
-The public deployment also includes a `streamlit_app.py`
+The structure lists the principal application files.
+The public deployment also contains a `streamlit_app.py`
 entry point in its configured application directory.
 
-Generated data, caches, virtual environments and private
-configuration are excluded from the documented structure.
-
----
-
-## 7. File Documentation
-
-### Backend — `backend/app/`
+### Backend Files
 
 | File | Responsibility |
 |---|---|
 | `__init__.py` | Initializes the application package. |
-| `main.py` | FastAPI entry point, router registration, frontend serving, health checks, authenticated chat and administrative endpoints. |
-| `auth.py` | User registration, login, password verification, JWT generation and identity resolution. |
-| `config.py` | Application settings and environment-based configuration. |
+| `main.py` | FastAPI entry point, frontend serving, API routes, health checks and administration. |
+| `auth.py` | Registration, login, password verification and JWT authentication. |
+| `config.py` | Environment variables and centralized application configuration. |
 | `db.py` | PostgreSQL connections, transactions and audit operations. |
-| `demo_context.py` | Application principal and identity context used by authorization-aware workflows. |
-| `graph.py` | LangGraph state management, retrieval, generation and output validation. |
-| `llm_client.py` | Selects the configured LLM provider. |
-| `ollama_client.py` | Generates locally hosted, document-grounded LLM responses. |
-| `groq_client.py` | Integrates Groq API inference. |
-| `guardrails.py` | Implements deterministic input and output safety checks. |
-| `guest_routes.py` | Handles guest sessions, temporary documents, retrieval, chat and workspace reset. |
-| `local_embeddings.py` | Generates semantic embeddings using Sentence Transformers. |
-| `local_ingest.py` | Validates files, extracts text, creates chunks and coordinates vector indexing. |
-| `local_routes.py` | Provides authenticated document upload and semantic search endpoints. |
-| `local_vector.py` | Manages ChromaDB collections, vector insertion, retrieval, ownership filtering and deletion. |
-| `memory.py` | Stores and retrieves conversation history with ownership validation. |
-| `observability.py` | Provides application tracing and observability utilities. |
-| `rag.py` | Exposes the graph-based RAG workflow to application services. |
+| `demo_context.py` | Application principal and authorization context. |
+| `graph.py` | LangGraph retrieval, generation and validation workflow. |
+| `llm_client.py` | Unified LLM provider selection. |
+| `ollama_client.py` | Local Ollama inference and final answer generation. |
+| `groq_client.py` | Groq API inference. |
+| `guardrails.py` | Deterministic input and output validation. |
+| `guest_routes.py` | Guest sessions, uploads, search, chat and workspace reset. |
+| `local_embeddings.py` | Semantic embedding generation. |
+| `local_ingest.py` | File validation, text extraction, chunking and indexing. |
+| `local_routes.py` | Authenticated document upload and semantic search. |
+| `local_vector.py` | ChromaDB operations and ownership-aware retrieval. |
+| `memory.py` | Persistent conversation history and ownership validation. |
+| `observability.py` | Tracing and observability utilities. |
+| `rag.py` | Exposes the graph-based RAG workflow. |
 
-### Frontend — `frontend/`
-
-| File | Responsibility |
-|---|---|
-| `templates/workspace.html` | Primary interface for knowledge chat, authentication, documents and workspace navigation. |
-| `templates/dashboard.html` | Dashboard-related template retained in the project. |
-| `static/js/workspace.js` | Handles API requests, authentication, chat, uploads and dynamic interface updates. |
-| `static/css/workspace.css` | Primary AXIOM workspace styling. |
-| `static/css/styles.css` | General application styling. |
-| `static/css/unified.css` | Shared interface styles. |
-| `static/css/dashboard.css` | Dashboard-related styles. |
-
-### Public Demonstration
+### Frontend Files
 
 | File | Responsibility |
 |---|---|
-| `streamlit_app.py` | Public workspace, document ingestion, session isolation, Groq inference, chat and supporting sources. |
-| `.streamlit/config.toml` | Streamlit theme and application appearance. |
+| `workspace.html` | Primary interface for chat, authentication, documents and navigation. |
+| `dashboard.html` | Dashboard-related application template. |
+| `workspace.js` | API communication, authentication and dynamic interface updates. |
+| `workspace.css` | Primary AXIOM workspace styling. |
+| `styles.css` | General application styling. |
+| `unified.css` | Shared interface styles. |
+| `dashboard.css` | Dashboard-related styling. |
+| `streamlit_app.py` | Public demo interface, uploads, RAG, session management and chat. |
+| `.streamlit/config.toml` | Public application theme configuration. |
 
-### Database Migrations
+### Infrastructure Files
 
 | File | Responsibility |
-|---|---|
-| `001_users.sql` | Creates the user account table. |
-| `002_conversations.sql` | Creates conversations and ownership indexes. |
-| `003_application_tables.sql` | Creates chat messages, documents, approvals, feedback and audit events. |
-
-### Infrastructure
-
-| File or Directory | Responsibility |
 |---|---|
 | `Dockerfile` | Defines the Python application container. |
-| `compose.yaml` | Configures FastAPI, PostgreSQL, networking and persistent volumes. |
+| `compose.yaml` | Configures FastAPI, PostgreSQL and persistent volumes. |
 | `requirements.txt` | Defines Python dependencies. |
-| `.env.example` | Provides example configuration with credential placeholders. |
-| `.gitignore` | Excludes sensitive and generated files. |
-| `.dockerignore` | Excludes unnecessary files from Docker build context. |
-| `.github/workflows/ci.yml` | Defines continuous integration checks. |
-| `scripts/` | Supporting development and operational scripts. |
-| `docs/` | Project documentation and architecture resources. |
+| `.env.example` | Example environment configuration without private credentials. |
+| `.gitignore` | Excludes secrets and generated files. |
+| `.dockerignore` | Excludes unnecessary Docker build files. |
+| `ci.yml` | GitHub Actions continuous integration workflow. |
+| `001_users.sql` | Creates user account records. |
+| `002_conversations.sql` | Creates conversation records and indexes. |
+| `003_application_tables.sql` | Creates remaining application tables. |
+| `docs/` | Architecture resources and documentation. |
+| `scripts/` | Development and operational scripts. |
 
 ---
 
-## 8. Database and Storage
+## 6. Database & Storage
 
 ### PostgreSQL
 
-PostgreSQL runs locally using Docker Compose.
+PostgreSQL 16 runs locally using Docker Compose.
 
 | Table | Purpose |
 |---|---|
@@ -455,17 +387,16 @@ PostgreSQL runs locally using Docker Compose.
 | `documents` | Relational document catalog records. |
 | `approvals` | Human-in-the-loop approval requests and decisions. |
 | `feedback` | User feedback records. |
-| `audit_events` | Application and security-related audit events. |
+| `audit_events` | Security and application audit records. |
 
 ### ChromaDB
 
 ChromaDB stores:
 
-- Document chunks
 - Semantic embeddings
-- Document identifiers
+- Document chunks
 - Tenant and owner identifiers
-- Document titles
+- Document identifiers and titles
 - Page references
 - Chunk indexes
 
@@ -476,8 +407,8 @@ are separate operations.
 
 | Volume | Purpose |
 |---|---|
-| `postgres_data` | PostgreSQL database persistence. |
-| `chroma_data` | Vector data, uploaded files and model cache. |
+| `postgres_data` | Persistent PostgreSQL database files. |
+| `chroma_data` | Vector database, uploaded documents and embedding model cache. |
 
 ```text
 /srv/data/
@@ -486,16 +417,17 @@ are separate operations.
 └── huggingface/
 ```
 
-The existing external ChromaDB volume name is preserved
-for compatibility with previously stored application data.
+The external ChromaDB volume name is retained for compatibility
+with existing application data.
+
+Public demo storage is separate and is not guaranteed to
+persist across cloud application restarts.
 
 ---
 
-## 9. API Reference
+## 7. API Reference
 
-Interactive Swagger documentation:
-
-http://localhost:8001/api/docs
+**Swagger Documentation:** http://localhost:8001/api/docs
 
 ### Authentication
 
@@ -546,15 +478,15 @@ http://localhost:8001/api/docs
 
 ---
 
-## 10. Installation and Setup
+## 8. Installation & Deployment
 
 ### Prerequisites
 
 - Python 3.12
 - Git
-- Docker Desktop or Docker Engine with Compose
+- Docker with Docker Compose
 - Ollama
-- Groq API key for optional cloud inference or public demo
+- Groq API key for optional cloud inference
 
 ### Step 1 — Clone the Repository
 
@@ -571,10 +503,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The virtual environment is used for local development
-and integration testing. Docker provides the application
-runtime environment.
-
 ### Step 3 — Configure Environment Variables
 
 ```bash
@@ -587,8 +515,8 @@ Example configuration:
 APP_ENV=development
 
 # PostgreSQL
-POSTGRES_PASSWORD=YOUR_SECURE_PASSWORD
-DATABASE_URL=postgresql://axiom:YOUR_SECURE_PASSWORD@127.0.0.1:5433/axiom_ai
+POSTGRES_PASSWORD=YOUR_PASSWORD
+DATABASE_URL=postgresql://axiom:YOUR_PASSWORD@127.0.0.1:5433/axiom_ai
 
 # Authentication
 JWT_SECRET=YOUR_RANDOM_SECRET
@@ -609,7 +537,7 @@ GROQ_MODEL=openai/gpt-oss-120b
 VECTOR_PROVIDER=chroma
 MIN_RELEVANCE=0.25
 
-# Storage
+# Persistent Storage
 AXIOM_DATA_DIR=./data
 HF_HOME=./data/huggingface
 
@@ -621,30 +549,28 @@ RIUS_DISABLED=true
 RIUS_CAPTURE_CONTENT=false
 ```
 
-Generate a secure password or secret:
+Generate secure credentials using:
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 Generate separate values for PostgreSQL and JWT.
-The PostgreSQL password must match DATABASE_URL.
+Use the same PostgreSQL password in POSTGRES_PASSWORD
+and DATABASE_URL.
 
-Docker Compose automatically configures the internal
-PostgreSQL and Ollama connection addresses.
-
-Never commit the actual `.env` file.
+Never commit actual credentials or the `.env` file.
 
 ### Step 4 — Configure Ollama
 
-Start the Ollama service and download the local model:
+Ensure the Ollama service is running.
 
 ```bash
 ollama pull qwen3:4b
 ollama list
 ```
 
-Verify the service:
+Verify connectivity:
 
 ```bash
 curl http://127.0.0.1:11434/api/tags
@@ -658,16 +584,13 @@ docker volume inspect atlas-enterprise-ai_chroma_data \
 docker volume create atlas-enterprise-ai_chroma_data
 ```
 
-### Step 6 — Start the Application
+### Step 6 — Start Docker Containers
 
 ```bash
 docker compose config --quiet
 docker compose up -d --build
 docker compose ps
 ```
-
-Docker Compose starts FastAPI and PostgreSQL with
-persistent storage.
 
 ### Step 7 — Initialize PostgreSQL
 
@@ -679,7 +602,7 @@ for file in infra/migrations/*.sql; do
 done
 ```
 
-Verify the database tables:
+Verify tables:
 
 ```bash
 docker compose exec postgres \
@@ -690,6 +613,7 @@ psql -U axiom -d axiom_ai -c '\dt'
 
 ```bash
 curl -fsS http://127.0.0.1:8001/health/live
+
 curl -fsS http://127.0.0.1:8001/health/ready
 ```
 
@@ -702,9 +626,6 @@ Expected responses:
 ```json
 {"status":"ready"}
 ```
-
-The readiness endpoint verifies PostgreSQL connectivity,
-not every application or AI dependency.
 
 ### Application URLs
 
@@ -719,75 +640,101 @@ not every application or AI dependency.
 ### Docker Management
 
 ```bash
-# View containers
+# Container status
 docker compose ps
 
-# View application logs
+# Application logs
 docker compose logs -f api
 
-# View database logs
+# Database logs
 docker compose logs -f postgres
 
-# Restart the application
+# Restart application
 docker compose restart api
 
-# Rebuild the application
+# Rebuild application
 docker compose up -d --build
 
-# Stop containers without deleting volumes
+# Stop containers while preserving volumes
 docker compose down
 ```
 
-Preserve persistent volumes containing application data.
+### Deployment Configuration
+
+| Component | Local Application | Public Demonstration |
+|---|---|---|
+| Frontend | HTML, CSS, JavaScript | Streamlit |
+| Backend | FastAPI | Streamlit with shared RAG modules |
+| LLM | Ollama | Groq |
+| Vector Database | ChromaDB | ChromaDB |
+| Relational Database | PostgreSQL | Not required |
+| Authentication | JWT | Guest session |
+| Conversation Memory | PostgreSQL | Session-based |
+| Hosting | Docker Compose | Streamlit Community Cloud |
+
+The public application operates independently of the local
+PostgreSQL database and Ollama server.
+
+Its Groq credentials are managed through deployment secrets.
 
 ---
 
-## 11. Public Deployment
+## 9. Security, Testing & Continuous Integration
 
-The public AXIOM demonstration is deployed using
-Streamlit Community Cloud and Groq API inference.
+### Security Controls
 
-### Public Application
+| Control | Implementation |
+|---|---|
+| Authentication | JWT-based authenticated access. |
+| Password Security | Password hashing with Argon2 support. |
+| Authorization | Principal and resource ownership validation. |
+| Document Isolation | Tenant and owner-aware semantic retrieval. |
+| Conversation Isolation | Conversation ownership validation. |
+| File Validation | Format, upload size and content parsing checks. |
+| Input Guardrails | Deterministic request validation. |
+| Output Guardrails | Checks for selected sensitive or unsafe output patterns. |
+| Administrative Access | Protected administrative endpoints. |
+| Secret Management | Environment variables and deployment secrets. |
+| Container Networking | Local loopback-bound application and database ports. |
 
-https://axiom-ai-demo.streamlit.app/
+### Human-in-the-Loop
 
-### Public Workflow
+```mermaid
+flowchart LR
+    A[User Request]
+    B{Approval Required}
+    C[Normal RAG Workflow]
+    D[Pending Approval]
+    E[Administrator Review]
+    F[Approved]
+    G[Rejected]
 
-```text
-User Browser
-    |
-Streamlit Workspace
-    |
-Document Processing
-    |
-Sentence Transformers
-    |
-ChromaDB Retrieval
-    |
-LangGraph RAG Workflow
-    |
-Groq GPT-OSS 120B
-    |
-Answer and Supporting Sources
+    A --> B
+    B -->|No| C
+    B -->|Yes| D --> E
+    E -->|Approve| F
+    E -->|Reject| G
 ```
 
-The public demo uses isolated session identifiers for
-document retrieval and conversation context.
+Approval decisions are stored in PostgreSQL.
+External actions are not automatically executed after approval.
 
-It supports guest access without requiring the locally
-hosted FastAPI server, PostgreSQL database or Ollama service.
+### Observability
 
-Cloud inference credentials are configured using
-deployment secrets rather than committed source files.
+Application observability includes:
 
-Public demo storage is not guaranteed to persist across
-application restarts or redeployments.
+- Tracing utilities
+- Audit events
+- Guardrail event summaries
+- User feedback records
+- Administrative metrics
 
----
+External tracing is optional and disabled in the example
+configuration.
 
-## 12. Testing and Validation
+### Testing
 
-Start the local application before executing integration tests.
+Start the application before running integration tests.
 
 ```bash
 export PYTHONPATH="$PWD/backend"
@@ -801,12 +748,12 @@ python -m tests.test_authenticated_rag
 python -m tests.test_rag_memory
 ```
 
-### Test Modules
+### Test Files
 
 | File | Responsibility |
 |---|---|
-| `test_guest_api.py` | Guest sessions, document operations and workspace functionality. |
-| `test_security.py` | Authentication, document ownership, user isolation and administrative restrictions. |
+| `test_guest_api.py` | Guest sessions and workspace functionality. |
+| `test_security.py` | Authentication, authorization, document and conversation isolation. |
 | `test_authenticated_rag.py` | Authenticated chat and RAG API requests. |
 | `test_rag_memory.py` | Conversation continuity and persistent message history. |
 
@@ -816,90 +763,27 @@ python -m tests.test_rag_memory
 |---|---|
 | Python compilation | Passed |
 | Docker image build | Passed |
-| FastAPI container startup | Passed |
-| PostgreSQL container startup | Passed |
-| Database readiness | Passed |
+| Application startup | Passed |
+| PostgreSQL connectivity | Passed |
 | Guest API tests | Passed |
-| Authentication and identity verification | Passed |
+| Authentication and security tests | Passed |
 | Private document upload | Passed |
 | Authorized document retrieval | Passed |
 | Cross-user document isolation | Passed |
 | Authenticated chat API | Passed |
 | Cross-user conversation restrictions | Passed |
-| Anonymous access restrictions | Passed |
 | Administrative access restrictions | Passed |
 | Conversation continuity | Passed |
 | Persistent conversation history | Passed |
 | Public demo document ingestion | Passed |
-| Public demo grounded sample answers | Passed |
+| Public demo sample policy answers | Passed |
 
-Authenticated RAG and conversation-memory tests completed
-successfully at the API level. The latest authenticated
-test returned no relevant evidence; grounded answer accuracy
-requires a further test with relevant uploaded documents.
+Authenticated chat and memory tests passed at the API level.
+The latest authenticated RAG test returned no supporting
+evidence; grounded answer accuracy requires further testing
+with relevant uploaded documents.
 
----
-
-## 13. Security, Guardrails and HITL
-
-### Security Controls
-
-| Control | Implementation |
-|---|---|
-| Authentication | JWT-based authenticated API access. |
-| Password Security | Password hashing with Argon2 support. |
-| Authorization | Principal and resource ownership validation. |
-| Document Isolation | Tenant and owner-based semantic retrieval filtering. |
-| Conversation Isolation | Ownership validation for conversation access. |
-| Upload Validation | Supported formats, size limits and parsing checks. |
-| Input Guardrails | Deterministic input validation. |
-| Output Guardrails | Checks for selected sensitive or unsafe output patterns. |
-| Administrative Access | Protected administrative API endpoints. |
-| Secret Management | Environment variables and deployment secrets. |
-| Container Networking | Local loopback-bound application and database ports. |
-
-### Human-in-the-Loop Workflow
-
-```mermaid
-flowchart LR
-    A[User Request]
-    B{Approval Required}
-    C[Normal RAG Workflow]
-    D[Pending Approval]
-    E[Administrator Review]
-    F[Approval Recorded]
-    G[Rejection Recorded]
-
-    A --> B
-    B -->|No| C
-    B -->|Yes| D
-    D --> E
-    E -->|Approve| F
-    E -->|Reject| G
-```
-
-Approval decisions are recorded in PostgreSQL.
-External actions are not automatically executed after approval.
-
-### Observability
-
-The application contains tracing utilities, audit events,
-feedback records and protected metrics endpoints.
-
-External tracing is optional and disabled in the example
-local configuration.
-
-### Operational Boundaries
-
-- Public demo documents should be non-confidential.
-- Retrieved public demo passages may be sent to Groq.
-- Scanned PDFs without extractable text require OCR support.
-- Local integration tests do not constitute a production security audit.
-- Document-grounded generation does not guarantee factual accuracy.
-
----
-
-## 14. Continuous Integration
+### Continuous Integration
 
 GitHub Actions workflow:
 
@@ -912,49 +796,48 @@ flowchart LR
     A[Code Changes]
     B[GitHub Repository]
     C[GitHub Actions]
-    D[Python Environment]
-    E[Dependency Validation]
-    F[Python Compilation]
-    G[Docker Image Build]
+    D[Dependency Validation]
+    E[Python Compilation]
+    F[Docker Image Build]
 
-    A --> B --> C --> D --> E --> F --> G
+    A --> B --> C --> D --> E --> F
 ```
 
-The configured CI workflow validates dependencies,
-Python compilation and container builds.
+The CI workflow validates dependencies, Python compilation
+and Docker builds.
 
-Runtime integration tests require a running application,
-initialized PostgreSQL database and available LLM provider.
-They are executed separately from the build-only CI workflow.
+Runtime integration tests are executed separately against
+a running application and database.
 
-Public application deployment is managed separately through
-Streamlit Community Cloud.
+### Operational Notes
+
+The public demo should only be used with non-confidential
+documents because retrieved passages may be sent to Groq.
+
+Scanned PDFs require additional OCR support. Document-grounded
+answers are not guaranteed to be factually correct, and local
+security tests do not constitute a production security audit.
 
 ---
 
-## 15. Credits and License
+## 10. Credits & License
 
 AXIOM AI is an adapted and extended implementation based on:
 
 [ATLAS Enterprise AI](https://github.com/entbappy/ATLAS-Enterprise-AI)
 
 The AXIOM implementation includes local LLM integration,
-ChromaDB retrieval, a redesigned enterprise workspace,
-local PostgreSQL containerization, Groq integration and
-public Streamlit deployment.
+ChromaDB retrieval, enterprise workspace development,
+local PostgreSQL containerization, Groq integration,
+application reorganization and public Streamlit deployment.
 
 See the repository's license files and upstream attribution
 for applicable licensing terms.
 
-## Author
-
-**Anil Reddy Veeraiahgari**
+**Author:** Anil Reddy Veeraiahgari
 
 [GitHub Profile](https://github.com/Anilreddyveeraiahgari)
 
 ---
 
-**AXIOM Enterprise AI**
-
-Enterprise Document Intelligence · Retrieval-Augmented Generation ·
-LangGraph · Local LLMs · Secure Knowledge Retrieval
+**AXIOM Enterprise AI — Enterprise Document Intelligence**
