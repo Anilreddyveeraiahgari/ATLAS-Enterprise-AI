@@ -1,6 +1,23 @@
 name: axiom-ai
 
 services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: axiom_ai
+      POSTGRES_USER: axiom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U axiom -d axiom_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   api:
     build:
       context: .
@@ -9,9 +26,13 @@ services:
     env_file:
       - .env
     environment:
+      DATABASE_URL: postgresql://axiom:${POSTGRES_PASSWORD}@postgres:5432/axiom_ai
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       AXIOM_DATA_DIR: /srv/data
       HF_HOME: /srv/data/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
@@ -19,6 +40,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  postgres_data:
   chroma_data:
     external: true
     name: atlas-enterprise-ai_chroma_data
