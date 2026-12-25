@@ -77,8 +77,26 @@ Authenticated document processing configuration:
 - Chunk size: 1,200 characters
 - Chunk overlap: 180 characters
 
-The public demo additionally applies document, chunk and
-request limits.
+The public demonstration applies the following limits:
+
+- Maximum upload size: 10 MiB per document
+- Maximum documents: 3 per session
+- Maximum chunks: 300 per document
+- Maximum chat requests: 20 per session
+
+### Sample Datasets
+
+The repository includes fictional enterprise policy documents
+for testing document ingestion, retrieval and grounded responses.
+
+| Dataset | Format | Example Information |
+|---|---|---|
+| [Employee Leave Policy](datasets/employee_leave_policy.txt) | TXT | Annual leave, sick leave and approvals |
+| [Remote Work Policy](datasets/remote_work_policy.pdf) | PDF | Remote work eligibility |
+| [Travel Policy](datasets/travel_policy.docx) | DOCX | Meal and accommodation allowances |
+| [IT Security Policy](datasets/it_security_policy.md) | MD | Authentication and incident reporting |
+
+These documents are fictional and intended for demonstration.
 
 ---
 
@@ -301,7 +319,16 @@ AXIOM-Enterprise-AI/
 │   ├── test_authenticated_rag.py
 │   └── test_rag_memory.py
 │
-├── docs/
+├── demo/
+│   ├── streamlit_app.py
+│   └── requirements.txt
+│
+├── datasets/
+│   ├── employee_leave_policy.txt
+│   ├── remote_work_policy.pdf
+│   ├── travel_policy.docx
+│   └── it_security_policy.md
+│
 ├── scripts/
 ├── .dockerignore
 ├── .env.example
@@ -312,9 +339,7 @@ AXIOM-Enterprise-AI/
 └── README.md
 ```
 
-The structure lists the principal application files.
-The public deployment also contains a `streamlit_app.py`
-entry point in its configured application directory.
+The public deployment uses `demo/streamlit_app.py` and `demo/requirements.txt`.
 
 ### Backend Files
 
@@ -368,7 +393,6 @@ entry point in its configured application directory.
 | `001_users.sql` | Creates user account records. |
 | `002_conversations.sql` | Creates conversation records and indexes. |
 | `003_application_tables.sql` | Creates remaining application tables. |
-| `docs/` | Architecture resources and documentation. |
 | `scripts/` | Development and operational scripts. |
 
 ---
@@ -400,8 +424,7 @@ ChromaDB stores:
 - Page references
 - Chunk indexes
 
-Vector indexing and relational document catalog records
-are separate operations.
+Authenticated document uploads index chunks in ChromaDB and register document metadata in PostgreSQL. Failed uploads trigger cleanup of indexed chunks and saved files.
 
 ### Persistent Docker Storage
 
@@ -768,6 +791,7 @@ python -m tests.test_rag_memory
 | Guest API tests | Passed |
 | Authentication and security tests | Passed |
 | Private document upload | Passed |
+| PostgreSQL document synchronization | Passed |
 | Authorized document retrieval | Passed |
 | Cross-user document isolation | Passed |
 | Authenticated chat API | Passed |
