@@ -1,0 +1,11 @@
+streamlit==1.69.0
+groq==1.7.0
+chromadb==1.5.9
+sentence-transformers
+langgraph
+pypdf==7.4.2
+python-docx
+python-dotenv==1.2.4
+pydantic-settings
+fastapi==0.168.4
+uvicorn>=0.52.0,<1
