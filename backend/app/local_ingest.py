@@ -8,7 +8,6 @@ from fastapi import HTTPException, UploadFile
 from pypdf import PdfReader
 from docx import Document
 
-from app.db import connection
 from app.local_vector import add_documents, delete_document
 
 
@@ -185,6 +184,8 @@ def ingest_document(
         )
 
         # Register the document in PostgreSQL.
+        from app.db import connection
+
         with connection() as conn:
             conn.execute(
                 """
