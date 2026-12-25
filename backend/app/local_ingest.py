@@ -1,3 +1,4 @@
+
 import os
 import io
 import uuid
@@ -7,10 +8,12 @@ from fastapi import HTTPException, UploadFile
 from pypdf import PdfReader
 from docx import Document
 
+from app.db import connection
 from app.local_vector import add_documents, delete_document
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
 UPLOAD_DIR = Path(
     os.getenv("AXIOM_DATA_DIR", str(ROOT / "data"))
 ) / "uploads"
@@ -20,6 +23,9 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 def split_text(text, size=1200, overlap=180):
+    if size <= 0 or overlap < 0 or overlap >= size:
+        raise ValueError("Invalid chunk size or overlap")
+
     text = " ".join(text.split())
 
     if not text:
@@ -76,6 +82,7 @@ def extract_pages(content: bytes, suffix: str):
     if suffix in {".txt", ".md"}:
         try:
             return [(1, content.decode("utf-8"))]
+
         except UnicodeDecodeError as exc:
             raise HTTPException(
                 status_code=400,
@@ -108,8 +115,7 @@ def ingest_document(
             detail="Allowed file types: PDF, DOCX, TXT, MD",
         )
 
-    # Bound the data read, even if the client sends
-    # an incorrect Content-Length header.
+    # Limit the amount of data read from the uploaded file.
     content = file.file.read(MAX_UPLOAD_BYTES + 1)
 
     if len(content) > MAX_UPLOAD_BYTES:
@@ -126,8 +132,10 @@ def ingest_document(
 
     try:
         pages = extract_pages(content, suffix)
+
     except HTTPException:
         raise
+
     except Exception as exc:
         raise HTTPException(
             status_code=400,
@@ -162,21 +170,41 @@ def ingest_document(
             detail="No extractable text found in document",
         )
 
-    UPLOAD_DIR = Path(
-    os.getenv("AXIOM_DATA_DIR", "/srv/data")
-) / "uploads"
-
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     saved_file = UPLOAD_DIR / f"{document_id}{suffix}"
 
     try:
+        # Save the original document.
         saved_file.write_bytes(content)
 
+        # Index document chunks in ChromaDB.
         add_documents(
             texts=texts,
             ids=ids,
             metadatas=metadatas,
         )
+
+        # Register the document in PostgreSQL.
+        with connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO documents (
+                    id,
+                    tenant_id,
+                    owner_sub,
+                    title,
+                    status
+                )
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (
+                    document_id,
+                    tenant_id,
+                    owner_sub,
+                    filename,
+                    "ready",
+                ),
+            )
 
     except Exception:
         # Clean up any partially indexed chunks.
