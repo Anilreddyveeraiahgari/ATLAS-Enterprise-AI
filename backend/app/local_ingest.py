@@ -166,7 +166,7 @@ def ingest_document(
     os.getenv("AXIOM_DATA_DIR", "/srv/data")
 ) / "uploads"
 
-    # Random server-generated filename.
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     saved_file = UPLOAD_DIR / f"{document_id}{suffix}"
 
     try:
